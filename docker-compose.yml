@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: spark
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: sparkdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://spark:password@postgres:5432/sparkdb?schema=public
+      REDIS_URL: redis://redis:6379
+      FIREBASE_API_KEY: ${FIREBASE_API_KEY}
+      JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      - postgres
+      - redis
+
+  ai-service:
+    build: ./ai-service
+    ports:
+      - "8001:8001"
+    command: uvicorn api.main:app --reload --host 0.0.0.0 --port 8001
+    depends_on:
+      - backend
+
+  web-admin:
+    build: ./web-admin
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

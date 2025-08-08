@@ -1,0 +1,69 @@
+spark-dating-app/
+├── .github/
+│   └── workflows/
+│       ├── ci.yml           # CI: lint, test, build
+│       └── cd.yml           # CD: deploy to AWS/Render (optional)
+├── backend/
+│   ├── src/
+│   │   ├── main.ts
+│   │   ├── app.module.ts
+│   │   ├── prisma/
+│   │   ├── auth/
+│   │   ├── users/
+│   │   ├── matches/
+│   │   ├── chat/
+│   │   ├── subscriptions/
+│   │   ├── admin/
+│   │   └── swagger/         # Swagger setup
+│   ├── migrations/          # Prisma pre-generated
+│   ├── dockerfile
+│   └── package.json
+├── ai-service/
+│   ├── training/
+│   │   └── train_model.py   # AI matching model
+│   ├── api/
+│   │   └── main.py          # FastAPI service
+│   ├── requirements.txt
+│   └── dockerfile
+├── web-admin/
+│   ├── pages/
+│   │   ├── dashboard.tsx
+│   │   ├── users.tsx
+│   │   └── matches.tsx
+│   ├── components/
+│   │   └── AdminLayout.tsx
+│   ├── public/
+│   ├── next.config.js
+│   ├── dockerfile
+│   └── package.json
+├── mobile-app/
+│   ├── screens/
+│   │   ├── LoginScreen.tsx
+│   │   ├── HomeScreen.tsx
+│   │   └── ProfileScreen.tsx
+│   ├── components/
+│   │   ├── TinderCard.tsx   # Swipe UI
+│   │   └── ChatScreen.tsx
+│   ├── navigation/
+│   │   └── AppNavigator.tsx
+│   ├── context/
+│   │   └── AuthContext.tsx
+│   ├── i18n/
+│   ├── app.tsx
+│   ├── app.json
+│   ├── babel.config.js
+│   └── package.json
+├── shared/
+│   ├── dto/
+│   │   └── user.dto.ts
+│   ├── types/
+│   │   └── index.ts
+│   └── utils/
+│       └── api.ts
+├── prisma/
+│   ├── schema.prisma
+│   └── seed.ts
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+└── README.md

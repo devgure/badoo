@@ -1,0 +1,105 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  phone           String?   @unique
+  name            String?
+  birthDate       DateTime?
+  gender          String?   // "male", "female", "non-binary"
+  preferredGender String?   // "male", "female", "both"
+  bio             String?
+  photos          Photo[]
+  latitude        Float?
+  longitude       Float?
+  lastActive      DateTime  @default(now())
+  isVerified      Boolean   @default(false)
+  subscription    Subscription?
+  messagesSent    Message[] @relation("Sender")
+  messagesReceived Message[] @relation("Receiver")
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  // Auth
+  password        String?
+  oauthProvider   String?   // "google", "apple"
+  oauthId         String?   @unique
+  fcmToken        String?   // for push notifications
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  url       String
+  isPrimary Boolean  @default(false)
+  facialFeatures Json?  // AI-generated embeddings
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Match {
+  id            String   @id @default(cuid())
+  user1Id       String
+  user2Id       String
+  user1         User     @relation("MatchUser1", fields: [user1Id], references: [id])
+  user2         User     @relation("MatchUser2", fields: [user2Id], references: [id])
+  matchedAt     DateTime @default(now())
+  chatRoomId    String?  // reference to chat system
+  isActive      Boolean  @default(true)
+
+  @@unique([user1Id, user2Id])
+}
+
+model Like {
+  id         String   @id @default(cuid())
+  likerId    String
+  likeeId    String
+  likedAt    DateTime @default(now())
+  isSuper    Boolean  @default(false)
+
+  @@unique([likerId, likeeId])
+}
+
+model Subscription {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id])
+  stripeId      String   @unique
+  status        String   // "active", "canceled", "trialing"
+  plan          String   // "premium", "platinum"
+  currentPeriodEnd DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  chatId     String
+  senderId   String
+  receiverId String
+  content    String
+  read       Boolean  @default(false)
+  sentAt     DateTime @default(now())
+
+  sender   User @relation("Sender", fields: [senderId], references: [id])
+  receiver User @relation("Receiver", fields: [receiverId], references: [id])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  reporterId String
+  reportedId String
+  reason    String
+  details   String?
+  createdAt DateTime @default(now())
+}
